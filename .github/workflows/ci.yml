@@ -1,0 +1,54 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+jobs:
+    go:
+        runs-on: ubuntu-latest
+        services:
+            mysql:
+                image: mysql:8.4
+                env:
+                    MYSQL_ROOT_PASSWORD: root
+                    MYSQL_DATABASE: toaru_ichinichi
+                ports:
+                    - 3306:3306
+                options: >-
+                    --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"
+                    --health-interval 2s
+                    --health-timeout 3s
+                    --health-retries 30
+        env:
+            DATABASE_URL: mysql://root:root@127.0.0.1:3306/toaru_ichinichi
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-go@v7
+              with:
+                  go-version-file: go.mod
+            - name: gofmt
+              run: |
+                  unformatted=$(gofmt -l $(go list -f '{{.Dir}}' ./...))
+                  if [ -n "$unformatted" ]; then echo "$unformatted"; exit 1; fi
+            - run: go vet ./...
+            - run: go build ./...
+            - run: go test ./...
+
+    frontend:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - run: npm ci
+            - run: npm run check
+            - run: npm run types:check
+            # laravel-vite-pluginはCIでビルド以外に使われると止まる。Vitestは開発サーバーを立てないので確認を外す。
+            - run: npm test
+              env:
+                  LARAVEL_BYPASS_ENV_CHECK: 1
+            - run: npm run build

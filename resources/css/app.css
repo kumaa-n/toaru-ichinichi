@@ -1,0 +1,96 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../storage';
+
+@theme {
+    --font-sans: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-sans);
+
+    --color-paper: #f8f5ef;
+    --color-paper-deep: #efe9df;
+    --color-surface: #fffdf9;
+    --color-line: #e3dbcf;
+    --color-line-strong: #cfc4b5;
+
+    --color-ink: #2a2521;
+    --color-ink-soft: #5a514a;
+    --color-ink-mute: #70665d;
+
+    --color-accent: #ac5a36;
+    --color-accent-deep: #a05434;
+    --color-accent-wash: #f3e4da;
+
+    --color-heart: #b84a5f;
+    --color-danger: #b13a2a;
+
+    --shadow-hair: 0 0 0 1px rgb(90 70 50 / 0.08), 0 12px 32px -16px rgb(90 70 50 / 0.25);
+
+    --animate-toast-in: toast-in 180ms ease-out;
+
+    @keyframes toast-in {
+        from {
+            opacity: 0;
+            transform: translate(-50%, -6px);
+        }
+        to {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+    }
+}
+
+@layer base {
+    body {
+        @apply bg-paper font-sans text-[15px] text-ink-soft antialiased;
+        font-feature-settings: 'palt';
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-accent;
+    }
+
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    select:not(:disabled),
+    input[type='color'],
+    summary {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled {
+        cursor: not-allowed;
+    }
+}
+
+@utility text-phrase {
+    word-break: auto-phrase;
+    text-wrap: balance;
+}
+
+@utility input {
+    /* iPhoneやiPadのSafariは16px未満の入力欄をタップするとズームするので16pxにする。 */
+    @apply w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-base text-ink transition placeholder:text-ink-mute hover:border-line-strong focus:border-accent focus:outline-none aria-invalid:border-danger;
+}
+
+@utility btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-bold tracking-wide text-white transition hover:bg-accent-deep active:translate-y-px disabled:opacity-60;
+
+    & svg {
+        stroke-width: 2.25;
+    }
+}
+
+@utility link-arrow {
+    @apply inline-flex items-center gap-1.5 text-sm font-medium text-ink underline decoration-line-strong underline-offset-[6px] transition hover:text-accent hover:decoration-accent;
+}
+
+@utility card {
+    @apply rounded-xl border border-line bg-surface p-5;
+
+    @variant sm {
+        @apply p-7;
+    }
+}

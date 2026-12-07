@@ -1,0 +1,15 @@
+/app
+/node_modules
+/.vite
+/public/build
+/public/hot
+/bootstrap/ssr
+.env
+/storage/framework/air
+/storage/framework/air-queue
+
+# AI のエージェント用のファイル（手元だけで使う）
+/AGENTS.md
+/CLAUDE.md
+/.agents
+/.claude

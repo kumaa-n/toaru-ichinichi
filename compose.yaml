@@ -1,0 +1,43 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: docker/dev.Dockerfile
+        ports:
+            - '127.0.0.1:8000:8000'
+            - '127.0.0.1:5173:5173'
+        environment:
+            SERVER_HOST: 0.0.0.0
+            VITE_HOST: 0.0.0.0
+            VITE_POLL: 'true'
+            GOFLAGS: -buildvcs=false
+            DATABASE_URL: mysql://root:root@db:3306/toaru_ichinichi
+        depends_on:
+            db:
+                condition: service_healthy
+        volumes:
+            - .:/app
+            - node_modules:/app/node_modules
+            - go-mod:/go/pkg/mod
+            - go-build:/root/.cache/go-build
+
+    db:
+        image: mysql:8.4
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: toaru_ichinichi
+        ports:
+            - '127.0.0.1:33060:3306'
+        volumes:
+            - mysqldata:/var/lib/mysql
+        healthcheck:
+            test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -proot --silent']
+            interval: 2s
+            timeout: 3s
+            retries: 30
+
+volumes:
+    mysqldata:
+    node_modules:
+    go-mod:
+    go-build:
