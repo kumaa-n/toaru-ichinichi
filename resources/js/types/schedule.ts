@@ -97,10 +97,6 @@ function takenSlots(blocks: Block[], except: number): boolean[] {
     return taken;
 }
 
-export function isTaken(blocks: Block[], except: number, minute: number): boolean {
-    return takenSlots(blocks, except)[Math.floor(minute / MINUTE_STEP) % SLOTS_PER_DAY];
-}
-
 /** `except`番目のブロック（いま編集している行）は数えない。 */
 export function freeMinutesFrom(blocks: Block[], except: number, start: number): number {
     const taken = takenSlots(blocks, except);
@@ -109,6 +105,44 @@ export function freeMinutesFrom(blocks: Block[], except: number, start: number):
     while (free < SLOTS_PER_DAY && !taken[(first + free) % SLOTS_PER_DAY]) free++;
 
     return free * MINUTE_STEP;
+}
+
+export interface HourCell {
+    hour: number;
+    nextDay: boolean;
+    minutes: { minute: number; value: number; disabled: boolean }[];
+}
+
+const QUARTERS = [0, 15, 30, 45];
+
+/** 値は0時からの分。 */
+export function startCells(blocks: Block[], index: number): HourCell[] {
+    const taken = takenSlots(blocks, index);
+    const current = blocks[index].start;
+    return Array.from({ length: 24 }, (_, hour) => ({
+        hour,
+        nextDay: false,
+        minutes: QUARTERS.map((minute) => {
+            const value = hour * 60 + minute;
+            return { minute, value, disabled: value !== current && taken[value / MINUTE_STEP] };
+        }),
+    }));
+}
+
+/** 値は長さ（分）。開始時刻の時から翌日の同じ時まで25個並べる。 */
+export function endCells(blocks: Block[], index: number): HourCell[] {
+    const { start, duration } = blocks[index];
+    const room = freeMinutesFrom(blocks, index, start);
+    const startHour = Math.floor(start / 60);
+    return Array.from({ length: 25 }, (_, i) => ({
+        hour: (startHour + i) % 24,
+        nextDay: startHour + i >= 24,
+        minutes: QUARTERS.map((minute) => {
+            const value = (startHour + i) * 60 + minute - start;
+            const outOfDay = value <= 0 || value > MINUTES_PER_DAY;
+            return { minute, value, disabled: outOfDay || (value > room && value !== duration) };
+        }),
+    }));
 }
 
 /** 0時をまたいで探す。一日が埋まっていればnull。 */

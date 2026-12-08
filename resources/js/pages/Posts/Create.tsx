@@ -168,7 +168,7 @@ export default function Create() {
         const sorted = byStart(rows.map((row, i) => (i === index ? { ...row, start, duration } : row)));
         form.setData('rows', sorted);
         if (sorted[index].key !== rows[index].key) {
-            setFollowed({ key: rows[index].key, focus: 'select' });
+            setFollowed({ key: rows[index].key, focus: 'button[aria-label^="開始時刻"]' });
         }
     }
 

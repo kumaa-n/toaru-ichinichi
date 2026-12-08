@@ -1,15 +1,14 @@
 import ColorPicker from '@/components/ColorPicker';
 import Icon from '@/components/icons';
-import TimeSelect from '@/components/post-form/TimeSelect';
+import TimePicker from '@/components/post-form/TimePicker';
 import {
     charCount,
+    endCells,
     formatDuration,
     formatMinute,
-    freeMinutesFrom,
-    isTaken,
     LIMITS,
-    MINUTE_STEP,
     MINUTES_PER_DAY,
+    startCells,
 } from '@/types/schedule';
 
 export interface Row {
@@ -20,7 +19,6 @@ export interface Row {
     duration: number;
 }
 
-const START_OPTIONS = Array.from({ length: MINUTES_PER_DAY / MINUTE_STEP }, (_, i) => i * MINUTE_STEP);
 const FIELDS = ['name', 'color', 'start_minute', 'duration_minutes'];
 
 function endLabel(start: number, duration: number): string {
@@ -51,11 +49,6 @@ export default function ScheduleRow({
     const rowErrors = FIELDS.map(errorOf).filter((message): message is string => Boolean(message));
     const nameTooLong = charCount(row.name) > LIMITS.itemName;
     const overlapNames = overlaps.map((j) => `「${rows[j].name || `予定${j + 1}`}」`);
-    const room = freeMinutesFrom(rows, index, row.start);
-    const durationOptions = Array.from(
-        { length: Math.max(room, row.duration) / MINUTE_STEP },
-        (_, i) => (i + 1) * MINUTE_STEP,
-    );
 
     return (
         <li
@@ -107,28 +100,24 @@ export default function ScheduleRow({
                 {/* スマホでは2つの時刻で1行を分け合い長さはその下に置く。幅によって折り返し方が変わらないようにするため。 */}
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
                     <div className="flex min-w-0 flex-1 items-center gap-2 sm:flex-none">
-                        <TimeSelect
+                        <TimePicker
                             label="開始時刻"
+                            text={formatMinute(row.start)}
                             value={row.start}
-                            onChange={onStartChange}
                             invalid={overlapNames.length > 0 || Boolean(errorOf('start_minute'))}
-                            options={START_OPTIONS.map((minute) => ({
-                                value: minute,
-                                label: formatMinute(minute),
-                                disabled: minute !== row.start && isTaken(rows, index, minute),
-                            }))}
+                            align="left"
+                            cellsOf={() => startCells(rows, index)}
+                            onChange={onStartChange}
                         />
                         <span className="text-ink-mute">–</span>
-                        <TimeSelect
+                        <TimePicker
                             label="終了時刻"
+                            text={endLabel(row.start, row.duration)}
                             value={row.duration}
-                            onChange={(duration) => onChange({ duration })}
                             invalid={Boolean(errorOf('duration_minutes'))}
-                            options={durationOptions.map((duration) => ({
-                                value: duration,
-                                label: endLabel(row.start, duration),
-                                disabled: duration > room && duration !== row.duration,
-                            }))}
+                            align="right"
+                            cellsOf={() => endCells(rows, index)}
+                            onChange={(duration) => onChange({ duration })}
                         />
                     </div>
                     <span className="flex basis-full items-center gap-1 text-[13px] text-ink-mute sm:basis-auto">
