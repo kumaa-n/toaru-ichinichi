@@ -45,7 +45,10 @@ export default function TimePicker({
         const list = hourList.current;
         const current = list?.querySelector<HTMLElement>('[tabindex="0"]');
         if (list && current) {
-            list.scrollTop = current.offsetTop - (list.clientHeight - current.offsetHeight) / 2;
+            list.scrollTop +=
+                current.getBoundingClientRect().top -
+                list.getBoundingClientRect().top -
+                parseFloat(getComputedStyle(list).paddingTop);
             current.focus({ preventScroll: true });
         }
 
